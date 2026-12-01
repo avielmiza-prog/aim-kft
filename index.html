@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#1E2A33">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIM KFT</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --steel:#1E2A33; --steel-2:#2C3B47; --brass:#C9952B; --brass-soft:#F6EBD3;
+    --bg:#EDF0F2; --card:#FFFFFF; --ink:#16202A; --muted:#66727D; --line:#DCE1E5;
+    --in:#1B7F4B; --in-soft:#E2F3EA; --out:#C0392B; --out-soft:#FBE6E3;
+    --r-lg:20px; --r-md:14px; --r-sm:10px;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:"Rubik", Arial, sans-serif; }
+  button, input, select { font-family:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--brass); outline-offset:2px; }
+  .hidden { display:none !important; }
+
+  /* top bar */
+  .top { background:var(--steel); color:#fff; padding:16px 18px 18px; }
+  .top-row { display:flex; justify-content:space-between; align-items:center; max-width:560px; margin:0 auto; }
+  .brand { font-weight:800; font-size:19px; letter-spacing:.3px; display:flex; align-items:center; gap:8px; }
+  .brand .key { width:26px; height:26px; border-radius:50%; background:var(--brass); display:grid; place-items:center; color:var(--steel); font-size:15px; }
+  .me-btn { background:var(--steel-2); color:#fff; border:0; border-radius:999px; padding:8px 14px; font-size:15px; font-weight:500; }
+  .hello { max-width:560px; margin:14px auto 0; font-size:15px; color:#C9D2D9; }
+  .hello b { color:#fff; font-size:22px; display:block; margin-top:2px; font-weight:700; }
+
+  main { max-width:560px; margin:0 auto; padding:16px 14px 150px; }
+  .card { background:var(--card); border-radius:var(--r-lg); padding:18px; margin-bottom:12px; }
+  .title { font-size:15px; color:var(--muted); margin:0 0 10px; font-weight:500; }
+
+  /* name picker */
+  .pick h2 { font-size:22px; margin:6px 0 4px; }
+  .pick p { color:var(--muted); margin:0 0 16px; }
+  .names { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .names button { padding:26px 8px; font-size:22px; font-weight:700; border-radius:var(--r-md); border:2px solid var(--line); background:#fff; color:var(--ink); }
+  .names button:active { border-color:var(--brass); background:var(--brass-soft); }
+
+  /* kind toggle */
+  .seg { display:grid; grid-template-columns:1fr 1fr; background:var(--bg); border-radius:var(--r-md); padding:4px; gap:4px; }
+  .seg button { border:0; background:transparent; padding:14px; border-radius:var(--r-sm); font-size:18px; font-weight:700; color:var(--muted); }
+  .seg button.on.in { background:var(--in); color:#fff; }
+  .seg button.on.out { background:var(--out); color:#fff; }
+
+  /* amount – the memorable element */
+  .amount-box { margin:18px 0 6px; text-align:center; }
+  .amount-box label { display:block; font-size:14px; color:var(--muted); margin-bottom:4px; }
+  .amount-wrap { display:flex; align-items:baseline; justify-content:center; gap:8px; direction:ltr; }
+  #amount { border:0; outline:0; background:transparent; font-size:52px; font-weight:800; field-sizing:content; min-width:2ch; max-width:300px; text-align:center; color:var(--ink); padding:0; }
+  #amount::placeholder { color:#C3CAD0; }
+  .ft { font-size:24px; font-weight:700; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px; }
+  .chip { border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:9px 14px; font-size:15px; font-weight:500; }
+  .chip.on { border-color:var(--steel); background:var(--steel); color:#fff; }
+  .chip.add { direction:ltr; }
+
+  .field { margin-top:18px; }
+  .field > span { display:block; font-size:14px; color:var(--muted); margin-bottom:8px; }
+  .field input[type=text], .field input[type=date] { width:100%; font-size:17px; padding:13px 14px; border:1.5px solid var(--line); border-radius:var(--r-sm); background:#fff; color:var(--ink); }
+  .chips.left { justify-content:flex-start; }
+
+  .save { width:100%; margin-top:22px; padding:18px; font-size:19px; font-weight:700; border:0; border-radius:var(--r-md); color:#fff; background:var(--in); }
+  .save.out { background:var(--out); }
+  .save:disabled { opacity:.55; }
+
+  .mine { display:flex; justify-content:space-between; align-items:center; background:var(--brass-soft); border-radius:var(--r-md); padding:14px 16px; margin-bottom:12px; font-size:15px; }
+  .mine b { font-size:20px; }
+
+  /* nav for day/month */
+  .nav { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .nav button.arrow { width:46px; height:46px; border-radius:50%; border:0; background:var(--bg); font-size:22px; color:var(--ink); }
+  .nav .label { text-align:center; flex:1; }
+  .nav .label b { display:block; font-size:19px; }
+  .nav .label small { color:var(--muted); font-size:13px; }
+  .nav input { position:absolute; opacity:0; pointer-events:none; width:1px; height:1px; }
+
+  .total { font-size:40px; font-weight:800; color:var(--in); margin:2px 0 14px; direction:ltr; text-align:right; }
+  .person { margin:12px 0; }
+  .person .line { display:flex; justify-content:space-between; font-size:16px; margin-bottom:6px; }
+  .person.me .line { font-weight:700; }
+  .bar { height:10px; background:var(--bg); border-radius:999px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--in); border-radius:999px; transition:width .35s ease; }
+  .person.me .bar i { background:var(--brass); }
+
+  .trio { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .trio div { background:var(--bg); border-radius:var(--r-md); padding:12px 6px; text-align:center; }
+  .trio small { display:block; color:var(--muted); font-size:13px; margin-bottom:4px; }
+  .trio b { font-size:17px; }
+  .pos { color:var(--in); } .neg { color:var(--out); }
+
+  .entry { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .entry:last-child { border-bottom:0; }
+  .entry .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .entry .who { display:flex; align-items:center; gap:10px; min-width:0; }
+  .entry .who span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .entry small { color:var(--muted); }
+  .entry b { white-space:nowrap; direction:ltr; }
+  .empty { color:var(--muted); text-align:center; padding:14px 0; }
+  .row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .row:last-child { border-bottom:0; }
+
+  /* bottom tab bar */
+  .tabbar { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+  .tabbar-in { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .tabbar button { border:0; background:transparent; padding:8px 4px; border-radius:var(--r-sm); color:var(--muted); font-size:14px; font-weight:500; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .tabbar button .ic { font-size:22px; line-height:1; }
+  .tabbar button.on { color:var(--steel); background:var(--brass-soft); font-weight:700; }
+
+  .loading { opacity:.45; transition:opacity .2s; }
+
+  /* success */
+  .done { position:fixed; inset:0; background:rgba(22,32,42,.55); display:grid; place-items:center; z-index:9; }
+  .done-card { background:#fff; border-radius:24px; padding:28px 24px; width:min(88vw,360px); text-align:center; animation:pop .25s ease-out; }
+  .done-card .tick { width:64px; height:64px; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; font-size:32px; color:#fff; background:var(--in); }
+  .done-card.out .tick { background:var(--out); }
+  .done-card h3 { margin:0; font-size:20px; }
+  .done-card .amt { font-size:32px; font-weight:800; margin:6px 0 4px; direction:ltr; }
+  .done-card p { color:var(--muted); margin:0 0 18px; }
+  .done-card .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .done-card .btns button { padding:14px; border-radius:var(--r-md); font-size:16px; font-weight:700; border:0; }
+  .b-main { background:var(--steel); color:#fff; } .b-sub { background:var(--bg); color:var(--ink); }
+  @keyframes pop { from { transform:scale(.92); opacity:0; } to { transform:none; opacity:1; } }
+
+
+  /* edit sheet */
+  .entry.mine-e { cursor:pointer; }
+  .entry .pen { color:var(--brass); font-size:15px; margin-inline-start:6px; }
+  .hint { color:var(--muted); font-size:13px; margin:8px 0 0; }
+  .sheet { position:fixed; inset:0; background:rgba(22,32,42,.55); display:flex; align-items:flex-end; justify-content:center; z-index:9; }
+  .sheet-card { background:#fff; width:100%; max-width:560px; border-radius:24px 24px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom)); animation:up .22s ease-out; }
+  .sheet-card h3 { margin:0 0 2px; font-size:19px; }
+  .sheet-card .sub { color:var(--muted); font-size:14px; margin:0 0 6px; }
+  .sheet-card .btns { display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-top:18px; }
+  .sheet-card .btns button { padding:15px; border-radius:var(--r-md); font-size:17px; font-weight:700; border:0; }
+  .b-del { width:100%; margin-top:10px; padding:13px; border-radius:var(--r-md); border:1.5px solid var(--out); background:#fff; color:var(--out); font-size:16px; font-weight:700; }
+  .b-del.sure { background:var(--out); color:#fff; }
+  #eAmount { border:0; outline:0; background:transparent; font-size:44px; font-weight:800; field-sizing:content; min-width:2ch; max-width:280px; text-align:center; color:var(--ink); padding:0; }
+  @keyframes up { from { transform:translateY(30px); opacity:0; } to { transform:none; opacity:1; } }
+
+  .toast { position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:var(--out); color:#fff; padding:12px 18px; border-radius:var(--r-sm); font-size:15px; display:none; z-index:11; max-width:90vw; text-align:center; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-row">
+    <div class="brand"><span class="key">🔑</span>AIM KFT</div>
+    <button class="me-btn hidden" id="meBtn" onclick="pickName()"></button>
+  </div>
+  <div class="hello hidden" id="hello"></div>
+</div>
+
+<main>
+  <!-- name picker -->
+  <section id="pick" class="card pick hidden">
+    <h2>מי משתמש בטלפון הזה?</h2>
+    <p>בוחרים פעם אחת, והאפליקציה זוכרת.</p>
+    <div class="names" id="names"></div>
+  </section>
+
+  <!-- ADD -->
+  <section id="v-add" class="hidden">
+    <div class="mine"><span>רשמת היום</span><b id="mineToday" dir="ltr">–</b></div>
+    <div class="card">
+      <div class="seg">
+        <button class="in on" id="k-in" onclick="kind('in')">הכנסה</button>
+        <button class="out" id="k-out" onclick="kind('out')">הוצאה</button>
+      </div>
+
+      <div class="amount-box">
+        <label for="amount">כמה?</label>
+        <div class="amount-wrap">
+          <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" oninput="onAmount()">
+          <span class="ft">Ft</span>
+        </div>
+        <div class="chips">
+          <button class="chip add" onclick="bump(1000)">+1,000</button>
+          <button class="chip add" onclick="bump(5000)">+5,000</button>
+          <button class="chip add" onclick="bump(10000)">+10,000</button>
+          <button class="chip" onclick="setAmount(0)">נקה</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>מתי?</span>
+        <div class="chips left">
+          <button class="chip on" id="d-today" onclick="pickDate('today')">היום</button>
+          <button class="chip" id="d-yest" onclick="pickDate('yest')">אתמול</button>
+          <button class="chip" id="d-other" onclick="pickDate('other')">תאריך אחר</button>
+        </div>
+        <input id="date" type="date" class="hidden" style="margin-top:10px">
+      </div>
+
+      <div class="field hidden" id="catBox">
+        <span>על מה?</span>
+        <div class="chips left" id="cats"></div>
+      </div>
+
+      <div class="field">
+        <span>הערה (לא חובה)</span>
+        <input id="note" type="text" placeholder="למשל: החלפת צילינדר, רחוב Váci">
+      </div>
+
+      <button class="save" id="saveBtn" onclick="save()">שמור הכנסה</button>
+    </div>
+  </section>
+
+  <!-- DAY -->
+  <section id="v-day" class="hidden">
+    <div class="card nav">
+      <button class="arrow" aria-label="יום קודם" onclick="shiftDay(-1)">→</button>
+      <div class="label" onclick="openPicker('dayPick')"><b id="dayLabel">–</b><small id="daySub">הקישו לבחירת תאריך</small></div>
+      <button class="arrow" aria-label="יום הבא" onclick="shiftDay(1)">←</button>
+      <input id="dayPick" type="date" onchange="loadDay()">
+    </div>
+    <div id="dayBody">
+      <div class="card">
+        <p class="title">הכנסות ביום הזה</p>
+        <div class="total" id="dTotal">–</div>
+        <div id="dPeople"></div>
+      </div>
+      <div class="card">
+        <div class="row" style="padding:0"><span>הוצאות ביום הזה</span><b class="neg" id="dExp" dir="ltr">–</b></div>
+      </div>
+      <div class="card">
+        <p class="title">מה נרשם</p>
+        <div id="dList"></div>
+        <p class="hint" id="dHint">טעיתם בסכום? לוחצים על רישום שלכם (עם ✎) כדי לתקן או למחוק.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONTH -->
+  <section id="v-month" class="hidden">
+    <div class="card nav">
+      <button class="arrow" aria-label="חודש קודם" onclick="shiftMonth(-1)">→</button>
+      <div class="label"><b id="monthLabel">–</b><small>סיכום החודש</small></div>
+      <button class="arrow" aria-label="חודש הבא" onclick="shiftMonth(1)">←</button>
+    </div>
+    <div id="monthBody">
+      <div class="card">
+        <div class="trio">
+          <div><small>הכנסות</small><b class="pos" id="mInc" dir="ltr">–</b></div>
+          <div><small>הוצאות</small><b class="neg" id="mExp" dir="ltr">–</b></div>
+          <div><small>רווח</small><b id="mProfit" dir="ltr">–</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <p class="title">מי הכניס כמה</p>
+        <div id="mPeople"></div>
+      </div>
+      <div class="card">
+        <p class="title">לאן הלך הכסף</p>
+        <div id="mCats"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar hidden" id="tabbar">
+  <div class="tabbar-in">
+    <button id="t-add" onclick="tab('add')"><span class="ic">＋</span>רישום</button>
+    <button id="t-day" onclick="tab('day')"><span class="ic">📅</span>יום</button>
+    <button id="t-month" onclick="tab('month')"><span class="ic">📊</span>חודש</button>
+  </div>
+</nav>
+
+<div class="done hidden" id="done" onclick="if(event.target===this)closeDone()">
+  <div class="done-card" id="doneCard">
+    <div class="tick">✓</div>
+    <h3 id="doneTitle">נשמר</h3>
+    <div class="amt" id="doneAmt"></div>
+    <p id="doneSub"></p>
+    <div class="btns">
+      <button class="b-main" onclick="closeDone()">רשום עוד</button>
+      <button class="b-sub" onclick="closeDone(); tab('day')">ראה את היום</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="edit" onclick="if(event.target===this)closeEdit()">
+  <div class="sheet-card">
+    <h3 id="eTitle">תיקון רישום</h3>
+    <p class="sub" id="eSub"></p>
+    <div class="amount-box" style="margin-top:8px">
+      <div class="amount-wrap">
+        <input id="eAmount" type="text" inputmode="numeric" autocomplete="off" oninput="this.value=(Number(this.value.replace(/[^\d]/g,''))||'').toLocaleString('en-US')">
+        <span class="ft">Ft</span>
+      </div>
+    </div>
+    <div class="field hidden" id="eCatBox">
+      <span>על מה?</span>
+      <div class="chips left" id="eCats"></div>
+    </div>
+    <div class="field">
+      <span>הערה</span>
+      <input id="eNote" type="text">
+    </div>
+    <div class="btns">
+      <button class="b-main" id="eSave" onclick="saveEdit()">שמור תיקון</button>
+      <button class="b-sub" onclick="closeEdit()">ביטול</button>
+    </div>
+    <button class="b-del" id="eDel" onclick="delEdit()">מחק את הרישום</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+/* When this page runs outside Apps Script (e.g. embedded on Google Sites), talk to the web app's JSON API anonymously. */
+if (typeof google === 'undefined' || !google.script) {
+  (function () {
+    const API = 'https://script.google.com/macros/s/AKfycbzzpj-TbZC7wFLM8ZFAKr-Wh4MVUWiuW9NhJ3ehFHvp4q0BdjxoakMBKZiWE2MEL8DQ/exec';
+    function call(action, arg, ok, bad) {
+      const url = API + '?action=' + encodeURIComponent(action) + (arg !== undefined ? '&p=' + encodeURIComponent(JSON.stringify(arg)) : '') + '&t=' + Date.now();
+      fetch(url, { credentials: 'omit', redirect: 'follow' })
+        .then(r => r.json())
+        .then(j => { if (j.ok) { ok && ok(j.data); } else { bad && bad(new Error(j.error)); } })
+        .catch(err => bad && bad(err));
+    }
+    function Runner() { this._ok = null; this._bad = null; }
+    Runner.prototype.withSuccessHandler = function (f) { const r = new Runner(); r._ok = f; r._bad = this._bad; return r; };
+    Runner.prototype.withFailureHandler = function (f) { const r = new Runner(); r._ok = this._ok; r._bad = f; return r; };
+    ['getConfig', 'getSummary', 'addIncome', 'addExpense', 'updateEntry', 'deleteEntry'].forEach(n => {
+      Runner.prototype[n] = function (arg) { call(n, arg, this._ok, this._bad); };
+    });
+    window.google = { script: { run: new Runner() } };
+  })();
+}
+</script>
+<script>
+let CFG = null, ME = null, KIND = 'in', CAT = null, DATE_MODE = 'today', DAYLIST = [], EDIT = null, ECAT = null;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n || 0).toLocaleString('en-US') + ' Ft';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function toast(msg, ok) { const t = $('toast'); t.style.background = ok ? 'var(--steel)' : 'var(--out)'; t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3200); }
+function fail(e) { $('saveBtn').disabled = false; ['dayBody','monthBody'].forEach(id => $(id).classList.remove('loading')); toast('לא הצלחנו להתחבר. בדקו שיש אינטרנט ונסו שוב.'); }
+
+/* dates as yyyy-mm-dd strings, handled in local time */
+function parse(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2] || 1); }
+function key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return key(d); }
+function dayName(s) {
+  if (s === CFG.today) return 'היום';
+  if (s === addDays(CFG.today, -1)) return 'אתמול';
+  const d = parse(s); return 'יום ' + DAYS[d.getDay()];
+}
+function dayFull(s) { const d = parse(s); return d.getDate() + ' ב' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+
+google.script.run.withSuccessHandler(cfg => {
+  CFG = cfg;
+  $('names').innerHTML = cfg.people.map(p => `<button onclick="setName('${esc(p)}')">${esc(p)}</button>`).join('');
+  $('cats').innerHTML = cfg.categories.map((c, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-cat="${esc(c)}" onclick="pickCat(this)">${esc(c)}</button>`).join('');
+  CAT = cfg.categories[0];
+  $('date').value = cfg.today; $('dayPick').value = cfg.today; $('monthPick_').dataset.v = cfg.today.slice(0, 7);
+  const saved = store('aim_name');
+  if (saved && cfg.people.indexOf(saved) >= 0) setName(saved); else pickName();
+}).withFailureHandler(fail).getConfig();
+
+/* hidden holder for current month */
+document.body.insertAdjacentHTML('beforeend', '<i id="monthPick_" hidden></i>');
+
+function pickName() {
+  ['v-add','v-day','v-month','tabbar','meBtn','hello'].forEach(id => $(id).classList.add('hidden'));
+  $('pick').classList.remove('hidden');
+}
+function setName(n) {
+  ME = n; store('aim_name', n);
+  $('meBtn').textContent = n + ' · החלפה';
+  $('hello').innerHTML = 'שלום<b>' + esc(n) + '</b>';
+  $('pick').classList.add('hidden');
+  ['tabbar','meBtn','hello'].forEach(id => $(id).classList.remove('hidden'));
+  tab('add');
+}
+
+function tab(t) {
+  ['add','day','month'].forEach(x => { $('v-' + x).classList.toggle('hidden', x !== t); $('t-' + x).classList.toggle('on', x === t); });
+  window.scrollTo(0, 0);
+  if (t === 'add') loadMine();
+  if (t === 'day') loadDay();
+  if (t === 'month') loadMonth();
+}
+
+/* ----- add ----- */
+function kind(k) {
+  KIND = k;
+  $('k-in').classList.toggle('on', k === 'in'); $('k-out').classList.toggle('on', k === 'out');
+  $('catBox').classList.toggle('hidden', k !== 'out');
+  $('saveBtn').textContent = k === 'in' ? 'שמור הכנסה' : 'שמור הוצאה';
+  $('saveBtn').classList.toggle('out', k === 'out');
+}
+function amountValue() { return Number(($('amount').value || '').replace(/[^\d]/g, '')) || 0; }
+function setAmount(n) { $('amount').value = n ? n.toLocaleString('en-US') : ''; }
+function onAmount() { setAmount(amountValue()); }
+function bump(n) { setAmount(amountValue() + n); }
+function pickDate(m) {
+  DATE_MODE = m;
+  ['today','yest','other'].forEach(x => $('d-' + x).classList.toggle('on', x === m));
+  $('date').classList.toggle('hidden', m !== 'other');
+  if (m === 'today') $('date').value = CFG.today;
+  if (m === 'yest') $('date').value = addDays(CFG.today, -1);
+  if (m === 'other') $('date').focus();
+}
+function pickCat(el) { CAT = el.dataset.cat; document.querySelectorAll('#cats .chip').forEach(c => c.classList.toggle('on', c === el)); }
+
+function loadMine() {
+  google.script.run.withSuccessHandler(s => { $('mineToday').textContent = fmt(s.dayBy[ME]); }).withFailureHandler(() => {}).getSummary(CFG.today);
+}
+
+function save() {
+  const amount = amountValue(), date = $('date').value;
+  if (!amount) { $('amount').focus(); return toast('הקלידו סכום לפני השמירה'); }
+  if (!date) return toast('בחרו תאריך');
+  $('saveBtn').disabled = true; $('saveBtn').textContent = 'שומר…';
+  const p = { name: ME, amount: amount, date: date, note: $('note').value.trim(), category: CAT };
+  const wasKind = KIND;
+  const done = s => {
+    $('saveBtn').disabled = false; kind(wasKind);
+    setAmount(0); $('note').value = ''; pickDate('today');
+    if (navigator.vibrate) navigator.vibrate(40);
+    $('mineToday').textContent = fmt(s.dayBy[ME]);
+    $('dayPick').value = date;
+    $('doneCard').classList.toggle('out', wasKind === 'out');
+    $('doneTitle').textContent = wasKind === 'in' ? 'ההכנסה נשמרה' : 'ההוצאה נשמרה';
+    $('doneAmt').textContent = fmt(amount);
+    $('doneSub').textContent = dayName(date) + ' · ' + (wasKind === 'out' ? CAT : 'על שם ' + ME);
+    $('done').classList.remove('hidden');
+  };
+  const r = google.script.run.withSuccessHandler(done).withFailureHandler(e => { kind(wasKind); fail(e); });
+  wasKind === 'in' ? r.addIncome(p) : r.addExpense(p);
+}
+function closeDone() { $('done').classList.add('hidden'); }
+
+/* ----- day ----- */
+function openPicker(id) { const el = $(id); if (el.showPicker) { try { el.showPicker(); return; } catch (e) {} } el.focus(); el.click(); }
+function shiftDay(n) { $('dayPick').value = addDays($('dayPick').value || CFG.today, n); loadDay(); }
+function loadDay() {
+  const d = $('dayPick').value || CFG.today;
+  $('dayLabel').textContent = dayName(d); $('daySub').textContent = dayFull(d);
+  $('dayBody').classList.add('loading');
+  google.script.run.withSuccessHandler(renderDay).withFailureHandler(fail).getSummary(d);
+}
+function peopleBars(by) {
+  const max = Math.max(1, ...CFG.people.map(p => by[p] || 0));
+  return CFG.people.map(p => `<div class="person ${p === ME ? 'me' : ''}">
+      <div class="line"><span>${esc(p)}${p === ME ? ' (אני)' : ''}</span><span dir="ltr">${fmt(by[p])}</span></div>
+      <div class="bar"><i style="width:${Math.round((by[p] || 0) / max * 100)}%"></i></div></div>`).join('');
+}
+function renderDay(s) {
+  $('dayBody').classList.remove('loading');
+  $('dTotal').textContent = fmt(s.dayIncome);
+  $('dPeople').innerHTML = peopleBars(s.dayBy);
+  $('dExp').textContent = fmt(s.dayExpense);
+  DAYLIST = s.dayList;
+  $('dHint').classList.toggle('hidden', !s.dayList.some(i => i.who === ME));
+  $('dList').innerHTML = s.dayList.length ? s.dayList.map((i, n) => `<div class="entry ${i.who === ME ? 'mine-e' : ''}" ${i.who === ME ? `onclick="openEdit(${n})" role="button" tabindex="0"` : ''}>
+      <div class="who"><span class="dot" style="background:var(--${i.type === 'in' ? 'in' : 'out'})"></span>
+      <span>${esc(i.who)}${i.note ? ' <small>· ' + esc(i.note) + '</small>' : ''}</span></div>
+      <b class="${i.type === 'in' ? 'pos' : 'neg'}">${i.type === 'in' ? '+' : '−'}${fmt(i.amount)}${i.who === ME ? '<span class="pen">✎</span>' : ''}</b></div>`).join('')
+    : '<div class="empty">עוד לא נרשם כלום ביום הזה</div>';
+}
+
+/* ----- month ----- */
+function curMonth() { return $('monthPick_').dataset.v; }
+function shiftMonth(n) { const d = parse(curMonth() + '-01'); d.setMonth(d.getMonth() + n); $('monthPick_').dataset.v = key(d).slice(0, 7); loadMonth(); }
+function loadMonth() {
+  const m = curMonth(), d = parse(m + '-01');
+  $('monthLabel').textContent = MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  $('monthBody').classList.add('loading');
+  google.script.run.withSuccessHandler(renderMonth).withFailureHandler(fail).getSummary(m + '-01');
+}
+function renderMonth(s) {
+  $('monthBody').classList.remove('loading');
+  $('mInc').textContent = fmt(s.monthIncome); $('mExp').textContent = fmt(s.monthExpense);
+  $('mProfit').textContent = fmt(s.monthProfit); $('mProfit').className = s.monthProfit >= 0 ? 'pos' : 'neg';
+  $('mPeople').innerHTML = peopleBars(s.monthBy);
+  const cats = Object.keys(s.expByCat).sort((a, b) => s.expByCat[b] - s.expByCat[a]);
+  $('mCats').innerHTML = cats.length ? cats.map(c => `<div class="row"><span>${esc(c)}</span><span class="neg" dir="ltr">${fmt(s.expByCat[c])}</span></div>`).join('')
+    : '<div class="empty">אין הוצאות בחודש הזה</div>';
+}
+
+/* ----- edit / delete own entry ----- */
+function openEdit(n) {
+  const i = DAYLIST[n]; if (!i || i.who !== ME) return;
+  EDIT = i; ECAT = i.cat || null;
+  $('eTitle').textContent = i.type === 'in' ? 'תיקון הכנסה' : 'תיקון הוצאה';
+  $('eSub').textContent = dayName($('dayPick').value) + ' · ' + i.who;
+  $('eAmount').value = Number(i.amount).toLocaleString('en-US');
+  $('eNote').value = i.rawNote || '';
+  $('eCatBox').classList.toggle('hidden', i.type !== 'out');
+  $('eCats').innerHTML = CFG.categories.map(c => `<button class="chip${c === ECAT ? ' on' : ''}" data-cat="${esc(c)}" onclick="ECAT=this.dataset.cat;document.querySelectorAll('#eCats .chip').forEach(x=>x.classList.toggle('on',x===this))">${esc(c)}</button>`).join('');
+  const d = $('eDel'); d.classList.remove('sure'); d.textContent = 'מחק את הרישום';
+  $('eSave').disabled = false; $('eSave').textContent = 'שמור תיקון';
+  $('edit').classList.remove('hidden');
+}
+function closeEdit() { $('edit').classList.add('hidden'); EDIT = null; }
+function editPayload() { return { type: EDIT.type, row: EDIT.row, ts: EDIT.ts, name: ME }; }
+function editFail(e) {
+  $('eSave').disabled = false; $('eSave').textContent = 'שמור תיקון';
+  toast(e && e.message ? e.message.replace(/^.*Error:\s*/, '') : 'לא הצלחנו לשמור. נסו שוב.');
+}
+function saveEdit() {
+  const amount = Number($('eAmount').value.replace(/[^\d]/g, '')) || 0;
+  if (!amount) return toast('הקלידו סכום');
+  const p = Object.assign(editPayload(), { amount: amount, note: $('eNote').value.trim(), category: ECAT });
+  $('eSave').disabled = true; $('eSave').textContent = 'שומר…';
+  google.script.run.withSuccessHandler(s => { closeEdit(); renderDay(s); loadMine(); toast('התיקון נשמר ✓', true); })
+    .withFailureHandler(editFail).updateEntry(p);
+}
+function delEdit() {
+  const d = $('eDel');
+  if (!d.classList.contains('sure')) { d.classList.add('sure'); d.textContent = 'לחצו שוב כדי למחוק סופית'; return; }
+  d.disabled = true; d.textContent = 'מוחק…';
+  google.script.run.withSuccessHandler(s => { d.disabled = false; closeEdit(); renderDay(s); loadMine(); toast('הרישום נמחק', true); })
+    .withFailureHandler(e => { d.disabled = false; d.classList.remove('sure'); d.textContent = 'מחק את הרישום'; editFail(e); }).deleteEntry(editPayload());
+}
+</script>
+</body>
+</html>
